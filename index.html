@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>UniFC — Unified Fine-Grained Image and Video Understanding via Consistency Learning</title>
+<meta name="description" content="UniFC extends FCLM (CVPR 2026) from image regions to objects across video frames through consistency learning between captioning and grounding.">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="research.css?v=2"></head>
+<body id="top" class="unifc"><a href="#main" class="skip" data-zh="跳到正文">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="global" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.3" ry="9.25"/><path d="M3 12h18"/></symbol>
+  <symbol id="view" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4a1.4 1.4 0 0 1 2.1-1.2l13 8a1.4 1.4 0 0 1 0 2.4l-13 8A1.4 1.4 0 0 1 6 20Z"/></symbol><symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5h5v-5"/></symbol></svg><header class="top">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#overview"><img width="36" height="36" src="icon.svg?v=2" alt="">UniFC</a>
+      <nav id="navigation" aria-label="Main navigation" data-label-zh="主导航">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#demos" data-zh="演示">Demos</a>
+        <a href="#method" data-zh="方法">Method</a>
+        <a href="#results" data-zh="实验结果">Results</a>
+      </nav>
+      <button id="language" type="button"><svg class="ico"><use href="#global"/></svg><span lang="zh-CN">中文</span></button>
+      <button class="icon-btn" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu" data-label-zh="菜单">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+<section class="hero" id="overview"><div class="wrap hero-grid"><div class="intro"><h1>Uni<span>FC</span></h1>
+<p class="subtitle" data-zh="基于一致性学习的统一细粒度图像与视频理解">Unified Fine-Grained Image and Video Understanding via Consistency Learning</p>
+<p class="lineage"><span data-zh="UniFC 是 ">An extension of </span><a href="https://yj772881654.github.io/FCLM/" target="_blank" rel="noopener">FCLM (CVPR 2026)</a><span data-zh=" 的扩展版"></span></p><div class="authors"><span>Jing Yang<sup>1*</sup></span><span>Sen Yang<sup>2*</sup></span><span>Jingdong Wang<sup>2</sup></span><span>Hua Wu<sup>2</sup></span><span>Hanli Wang<sup>1†</sup></span></div>
+<div class="affiliations"><span><sup>1</sup><span data-zh="同济大学">Tongji University</span></span><span><sup>2</sup><span data-zh="百度">Baidu Inc.</span></span></div>
+<p class="credit" data-zh="* 共同第一作者　† 通讯作者">* Equal contribution　† Corresponding author</p>
+<div class="actions"><a href="#demos" class="btn primary"><svg class="ico"><use href="#view"/></svg><span data-zh="查看演示">View demos</span></a><a href="#method" class="btn secondary" data-zh="了解方法">How it works</a></div></div><figure class="gallery showcase" aria-labelledby="ground-label">
+<div class="lake">
+ <img src="assets/yacht.webp" alt="A white yacht on blue water in front of a wooded shoreline" width="986" height="658" fetchpriority="high">
+ <img class="tint" src="assets/grounded.webp" alt="" width="988" height="656" fetchpriority="high">
+ <button id="all-masks" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-zh="全部掩码">All masks</span></button>
+ <span class="target" aria-hidden="true"></span>
+</div>
+<figcaption><div class="cue"><h2 id="ground-label" data-zh="带区域定位的对话">Grounded conversation</h2><button id="original" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg><span data-zh="原图">Original</span></button></div>
+<p id="sentence"></p></figcaption>
+</figure>
+</div></section>
+
+<section id="demos" class="section wrap">
+ <div class="section-top"><div><p class="kicker" data-zh="演示">Demos</p><h2 data-zh="从区域到语言，再从语言到区域">From regions to words and back</h2></div>
+ <div class="segments" id="modality" role="group" aria-label="Visual input" data-label-zh="视觉输入"><button aria-pressed="true" data-zh="图像">Image</button><button aria-pressed="false" data-zh="视频">Video</button></div></div>
+ <div class="playground">
+  <div class="demo-left">
+   <button class="photo see" id="photo" type="button" aria-label="Enlarge example" data-label-zh="放大示例"><span id="snapshot"></span><span class="expand"><svg class="ico"><use href="#expand"/></svg></span></button>
+   <div id="film" hidden></div>
+  </div>
+  <div class="story">
+   <div id="samples" role="group" aria-label="Examples" data-label-zh="示例"></div>
+   <div aria-live="polite"><h3 id="demo-name"></h3>
+   <div class="qa"><span data-zh="用户提问">Prompt</span><p id="prompt"></p></div>
+   <div class="qa reply"><span>UniFC</span><p id="reply"></p></div></div>
+  </div>
+ </div>
+</section>
+<section class="section wrap" id="masks">
+ <div class="section-top">
+  <div><p class="kicker" data-zh="可视化示例">Visual examples</p><h2 data-zh="区域与掩码">Regions and masks</h2></div>
+  <div class="segments" id="mask-types" role="group" aria-label="Mask visualization" data-label-zh="掩码可视化">
+   <button aria-pressed="true" data-zh="区域叠加">Overlays</button><button aria-pressed="false" data-zh="视频提示">Video prompts</button><button aria-pressed="false" data-zh="掩码重建">Reconstruction</button>
+  </div>
+ </div>
+ <div class="mask-layout">
+  <div class="mask-holder">
+   <div id="split"><img alt="" width="1300" height="866"><img alt="" width="1300" height="866">
+    <span class="side" data-zh="原图">Image</span><span class="side" data-zh="区域掩码">Masks</span>
+    <div class="grab" aria-hidden="true"><span><svg viewBox="0 0 24 24" class="ico"><path d="M8 8v8m4-8v8m4-8v8"/></svg></span></div>
+    <input type="range" min="0" max="100" value="47" id="reveal" aria-label="Compare the image and region masks" data-label-zh="对比原图与区域掩码">
+   </div>
+   <div class="panels" hidden></div>
+  </div>
+  <div class="mask-copy">
+   <h3 id="case-title" aria-live="polite"></h3>
+   <p id="case-text"></p>
+   <div id="case-picker" role="group" aria-label="Choose an example" data-label-zh="选择示例"></div>
+  </div>
+ </div>
+</section>
+<section id="method" class="section">
+ <div class="wrap">
+  <div class="section-top"><div><p class="kicker" data-zh="方法">Method</p><h2 data-zh="从 FCLM 到 UniFC">From FCLM to UniFC</h2></div></div>
+  <div class="lineage-story">
+   <article>
+    <h3 data-zh="FCLM · 单张图像中的区域">FCLM · A region in one image</h3>
+    <p data-zh="我们在 CVPR 2026 发表的 FCLM 验证了区域描述与像素级定位可以相互促进。FCLM 通过一致性学习，对齐描述区域时使用的视觉提示标记与根据文字定位该区域时使用的分割标记。">Our CVPR 2026 work, FCLM, showed that region captioning and pixel-level grounding can reinforce each other. FCLM aligns the visual prompt used to describe a masked region with the segmentation token used to locate that same region from text.</p>
+    <a href="https://yj772881654.github.io/FCLM/#visualizations" target="_blank" rel="noopener" data-zh="查看 FCLM 的图像示例">Explore FCLM’s image examples</a>
+   </article>
+   <article>
+    <h3 data-zh="UniFC · 多帧中的同一目标">UniFC · One object across frames</h3>
+    <p data-zh="UniFC 将 FCLM 的一致性学习扩展到视频。以演示中的汽车为例，车转弯驶远时，位置和轮廓都在变化。UniFC 融合各帧的外观和几何信息，让一句描述对应同一辆车在各帧中的掩码。">UniFC extends FCLM’s consistency learning to video. As the car in our demo turns and drives away, its position and outline change. UniFC combines appearance and geometry across frames so that one description can identify the same car throughout the clip.</p>
+    <a href="#demos" id="car-demo" data-zh="查看汽车的跨帧分割示例">See the car across frames</a>
+   </article>
+  </div>
+  <div class="architecture">
+   <div id="modules">
+    <div><button aria-expanded="true" aria-controls="details0" data-zh="统一区域提取器">Unified region extractor</button><p id="details0" data-zh="UniFC 将 FCLM 面向图像的混合区域提取器（HRE）扩展为统一区域提取器（URE）。单张图像和视频的每一帧都使用同一个提取器，以语义标记表示目标的外观和身份，以位置标记表示形状与位置。">UniFC extends FCLM’s hybrid region extractor (HRE) into a unified region extractor (URE) shared by images and video frames. A semantic token captures appearance and identity. A position token encodes shape and location.</p></div>
+    <div><button aria-expanded="false" aria-controls="details1" data-zh="语义与位置时序融合">Semantic–position temporal fusion</button><p id="details1" hidden data-zh="SPTF 分别建模语义和位置随时间的变化及二者的交互，再按帧的可靠性加权，聚合成一个视频目标标记 &lt;VOT&gt;。UniFC 将它与一个实例级分割标记 [SEG] 对齐，用后者解码出目标在各帧中的掩码。">SPTF models how appearance and position change together over time. It weights frames by reliability and combines them into a video object token &lt;VOT&gt;. UniFC aligns this token with a single instance-level [SEG] token that the decoder uses to predict a sequence of masks.</p></div>
+    <div><button aria-expanded="false" aria-controls="details2" data-zh="掩码重建与潜空间对齐">Reconstruction and latent alignment</button><p id="details2" hidden data-zh="UniFC 保留了 FCLM 的掩码自重建与潜空间对齐。图像预热后，第一阶段引入视频和时序融合，第二阶段只微调大语言模型。解码时，UniFC 将单个标记投影为两个带有不同角色嵌入的子标记，捕捉边界和内部纹理等互补细节。">UniFC retains FCLM’s mask self-reconstruction and latent alignment. After image warm-up, Stage 1 introduces video and temporal fusion. Stage 2 fine-tunes only the language model. For each mask, UniFC projects one token into two sub-tokens that learn complementary roles during decoding.</p></div>
+   </div>
+   <button id="diagram" class="see" aria-label="Enlarge architecture diagram" data-label-zh="放大结构图"><img src="assets/extractor.webp" alt="Unified region extractor" loading="lazy"><span class="expand"><svg class="ico"><use href="#expand"/></svg></span></button>
+  </div>
+ </div>
+</section>
+<section id="responses" class="wrap section">
+ <div class="section-top"><div><p class="kicker" data-zh="空间响应">Spatial responses</p><h2 data-zh="两条路径关注同一目标">Two paths to the same object</h2></div>
+ <div id="objects" class="segments" role="group" aria-label="Target region" data-label-zh="目标区域"><button aria-pressed="true" data-zh="出租车">Taxi</button><button aria-pressed="false" data-zh="毛绒玩具">Plush toy</button></div></div>
+ <p id="explain" class="lead"></p>
+ <div id="responses-grid"><figure><button class="see"><img alt="" loading="lazy"></button><figcaption data-zh="输入图像">Input image</figcaption></figure>
+ <figure><button class="see"><img alt="" loading="lazy"></button><figcaption><span data-zh="视觉提示">Visual prompt</span> <code>&lt;VP&gt;</code></figcaption></figure>
+ <figure><button class="see"><img alt="" loading="lazy"></button><figcaption><span data-zh="分割标记">Segmentation token</span> <code>[SEG]</code></figcaption></figure></div>
+</section>
+<section id="results" class="section wrap">
+ <div class="section-top"><div><p class="kicker" data-zh="实验结果">Results</p><h2 data-zh="定量对比">Benchmark results</h2></div>
+ <div class="segments" id="benchmarks" role="group" aria-label="Benchmark group" data-label-zh="评测组"><button aria-pressed="true" data-zh="图像">Image</button><button aria-pressed="false" data-zh="视频">Video</button></div></div>
+ <div id="score" aria-live="polite"></div>
+</section>
+</main><footer>
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="icon.svg?v=2" width="28" height="28" alt="">UniFC</a>
+      <small data-zh="同济大学 · 百度">Tongji University &nbsp; · &nbsp; Baidu Inc.</small>
+      <a class="back" href="#overview"><span data-zh="回到顶部">Back to top</span></a>
+    </div>
+  </footer>
+
+<dialog id="lightbox" aria-labelledby="light-title"><div class="tools"><span id="light-title"></span><button id="scale" class="icon-btn" aria-label="Zoom" data-label-zh="缩放" aria-pressed="false">＋</button><button id="close" class="icon-btn" aria-label="Close" data-label-zh="关闭">×</button></div><div class="zoom-area"><img id="full" alt=""></div></dialog>
+
+<script src="site.js?v=2"></script>
+<script src="research.js?v=2"></script>
+</body></html>
