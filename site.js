@@ -51,8 +51,8 @@ const nameOf=r=>tr(r[1],r[2]);
 function frame(el,file,i){
  const v=file==='car';
  el.style.backgroundImage='url("'+asset(file)+'")';
- el.style.backgroundSize=v?'331% 117%':'327% 111%';
- el.style.backgroundPosition=['0%','50%','100%'][i]+' '+(v?'79%':'50%');
+ el.style.backgroundSize=v?'334% 121%':'327% 111%';
+ el.style.backgroundPosition=['0%','50%','100%'][i]+' '+(v?'54%':'50%');
 }
 function refreshDemo(){
  const r=current(),v=state.modality;

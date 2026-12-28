@@ -5,7 +5,8 @@
 <title>UniFC — Unified Fine-Grained Image and Video Understanding via Consistency Learning</title>
 <meta name="description" content="UniFC extends FCLM (CVPR 2026) from image regions to objects across video frames through consistency learning between captioning and grounding.">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=2">
-<link rel="stylesheet" href="research.css?v=2"></head>
+<link rel="stylesheet" href="research.css?v=2"><link rel="stylesheet" href="refine.css">
+</head>
 <body id="top" class="unifc"><a href="#main" class="skip" data-zh="跳到正文">Skip to content</a>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="global" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.3" ry="9.25"/><path d="M3 12h18"/></symbol>
   <symbol id="view" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4a1.4 1.4 0 0 1 2.1-1.2l13 8a1.4 1.4 0 0 1 0 2.4l-13 8A1.4 1.4 0 0 1 6 20Z"/></symbol><symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5h5v-5"/></symbol></svg><header class="top">
@@ -26,10 +27,19 @@
   <main id="main">
 <section class="hero" id="overview"><div class="wrap hero-grid"><div class="intro"><h1>Uni<span>FC</span></h1>
 <p class="subtitle" data-zh="基于一致性学习的统一细粒度图像与视频理解">Unified Fine-Grained Image and Video Understanding via Consistency Learning</p>
-<p class="lineage"><span data-zh="UniFC 是 ">An extension of </span><a href="https://yj772881654.github.io/FCLM/" target="_blank" rel="noopener">FCLM (CVPR 2026)</a><span data-zh=" 的扩展版"></span></p><div class="authors"><span>Jing Yang<sup>1*</sup></span><span>Sen Yang<sup>2*</sup></span><span>Jingdong Wang<sup>2</sup></span><span>Hua Wu<sup>2</sup></span><span>Hanli Wang<sup>1†</sup></span></div>
+<p class="lineage"><span data-zh="UniFC 是 ">An extension of </span><a href="../FCLM/" target="_blank" rel="noopener">FCLM (CVPR 2026)</a><span data-zh=" 的扩展版"></span></p><div class="authors"><span><a class="home-link" href="../">Jing Yang</a><sup>1*</sup><a class="scholar-link" href="https://scholar.google.com/citations?user=SQRfRLIAAAAJ&amp;hl=en" aria-label="Jing Yang on Google Scholar" title="Google Scholar" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M1 9 12 3 23 9 12 15ZM5 12v5q7 6 14 0v-5M22 10v7"/></svg></a></span><span><a class="academic-link" title="Google Scholar" target="_blank" rel="noopener" href="https://scholar.google.com/citations?user=z5O3DLcAAAAJ&amp;hl=en">Sen Yang</a><sup>2*</sup></span><span><a class="academic-link" title="Google Scholar" target="_blank" rel="noopener" href="https://scholar.google.com/citations?user=z5SPCmgAAAAJ&amp;hl=en">Jingdong Wang</a><sup>2</sup></span><span>Hua Wu<sup>2</sup></span><span><a class="academic-link" title="Google Scholar" target="_blank" rel="noopener" href="https://scholar.google.com/citations?user=WioFu64AAAAJ&amp;hl=en">Hanli Wang</a><sup>1†</sup></span></div>
 <div class="affiliations"><span><sup>1</sup><span data-zh="同济大学">Tongji University</span></span><span><sup>2</sup><span data-zh="百度">Baidu Inc.</span></span></div>
 <p class="credit" data-zh="* 共同第一作者　† 通讯作者">* Equal contribution　† Corresponding author</p>
-<div class="actions"><a href="#demos" class="btn primary"><svg class="ico"><use href="#view"/></svg><span data-zh="查看演示">View demos</span></a><a href="#method" class="btn secondary" data-zh="了解方法">How it works</a></div></div><figure class="gallery showcase" aria-labelledby="ground-label">
+<div class="actions"><a href="#demos" class="btn primary"><svg class="ico"><use href="#view"/></svg><span data-zh="查看演示">View demos</span></a><a href="#method" class="btn secondary" data-zh="了解方法">How it works</a></div></div><div class="showcase gallery"><div class="hero-select" role="group" aria-label="Example type" data-label-zh="示例类型"><button type="button" aria-controls="video-sample" aria-pressed="true" id="watch-car"><span data-zh="视频">Video</span></button><button type="button" aria-controls="image-sample" aria-pressed="false" id="see-yacht"><span data-zh="图像">Image</span></button></div>
+<figure id="video-sample">
+  <div id="tracking" role="img" aria-label="The blue mask follows the black car as it turns." data-label-zh="蓝色掩码跟随正在转弯的黑色汽车。"></div>
+  <figcaption><div class="film-controls"><button type="button" class="play-film" aria-label="Play keyframes" title="Play keyframes"></button>
+  <div id="keyframes"><button aria-label="Keyframe 1" data-label-zh="关键帧 1" aria-pressed="true" class="film-cell" type="button" style="--shift:0%"></button><button aria-label="Keyframe 2" data-label-zh="关键帧 2" aria-pressed="false" class="film-cell" type="button" style="--shift:50%"></button><button aria-label="Keyframe 3" data-label-zh="关键帧 3" aria-pressed="false" class="film-cell" type="button" style="--shift:100%"></button></div>
+  <span class="frame-counter">01 / 03</span></div>
+  <h2 data-zh="请分割视频中的黑色汽车。">Can you segment the black car in this video?</h2>
+  <p data-zh="蓝色掩码在三个关键帧中标出了同一辆车。">The blue mask tracks the same car across three keyframes.</p></figcaption>
+</figure>
+<figure id="image-sample" hidden aria-labelledby="ground-label">
 <div class="lake">
  <img src="assets/yacht.webp" alt="A white yacht on blue water in front of a wooded shoreline" width="986" height="658" fetchpriority="high">
  <img class="tint" src="assets/grounded.webp" alt="" width="988" height="656" fetchpriority="high">
@@ -38,7 +48,7 @@
 </div>
 <figcaption><div class="cue"><h2 id="ground-label" data-zh="带区域定位的对话">Grounded conversation</h2><button id="original" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg><span data-zh="原图">Original</span></button></div>
 <p id="sentence"></p></figcaption>
-</figure>
+</figure></div>
 </div></section>
 
 <section id="demos" class="section wrap">
@@ -87,7 +97,7 @@
    <article>
     <h3 data-zh="FCLM · 单张图像中的区域">FCLM · A region in one image</h3>
     <p data-zh="我们在 CVPR 2026 发表的 FCLM 验证了区域描述与像素级定位可以相互促进。FCLM 通过一致性学习，对齐描述区域时使用的视觉提示标记与根据文字定位该区域时使用的分割标记。">Our CVPR 2026 work, FCLM, showed that region captioning and pixel-level grounding can reinforce each other. FCLM aligns the visual prompt used to describe a masked region with the segmentation token used to locate that same region from text.</p>
-    <a href="https://yj772881654.github.io/FCLM/#visualizations" target="_blank" rel="noopener" data-zh="查看 FCLM 的图像示例">Explore FCLM’s image examples</a>
+    <a href="../FCLM/#visualizations" target="_blank" rel="noopener" data-zh="查看 FCLM 的图像示例">Explore FCLM’s image examples</a>
    </article>
    <article>
     <h3 data-zh="UniFC · 多帧中的同一目标">UniFC · One object across frames</h3>
@@ -118,6 +128,13 @@
  <div class="segments" id="benchmarks" role="group" aria-label="Benchmark group" data-label-zh="评测组"><button aria-pressed="true" data-zh="图像">Image</button><button aria-pressed="false" data-zh="视频">Video</button></div></div>
  <div id="score" aria-live="polite"></div>
 </section>
+<aside class="more-research" aria-labelledby="more-title"><div class="wrap">
+      <div class="more-head"><h2 id="more-title" data-zh="相关研究">Related research</h2><a href="../#projects"><span data-zh="杨京 · 所有项目">Jing Yang · All projects</span> ↗</a></div>
+      <div class="more-grid"><a class="next-project" href="../FCLM/"><img src="assets/related/FCLM.svg" alt="" width="38" height="38"><div><strong>FCLM</strong><small data-zh="区域描述与像素级定位">Region-level grounding</small></div><b aria-hidden="true">↗</b></a>
+<a class="next-project" href="../HisTrackMap/"><img src="assets/related/HisTrackMap.svg" alt="" width="38" height="38"><div><strong>HisTrackMap</strong><small data-zh="地图要素的时序跟踪">Temporal map tracking</small></div><b aria-hidden="true">↗</b></a>
+<a class="next-project" href="../MGMapNet/"><img src="assets/related/MGMapNet.svg" alt="" width="38" height="38"><div><strong>MGMapNet</strong><small data-zh="多粒度高精地图构建">Vectorized HD mapping</small></div><b aria-hidden="true">↗</b></a>
+</div>
+    </div></aside>
 </main><footer>
     <div class="wrap">
       <a class="brand" href="#overview"><img src="icon.svg?v=2" width="28" height="28" alt="">UniFC</a>
@@ -128,6 +145,7 @@
 
 <dialog id="lightbox" aria-labelledby="light-title"><div class="tools"><span id="light-title"></span><button id="scale" class="icon-btn" aria-label="Zoom" data-label-zh="缩放" aria-pressed="false">＋</button><button id="close" class="icon-btn" aria-label="Close" data-label-zh="关闭">×</button></div><div class="zoom-area"><img id="full" alt=""></div></dialog>
 
-<script src="site.js?v=2"></script>
+<script src="site.js?v=3"></script>
 <script src="research.js?v=2"></script>
+<script defer src="refine.js"></script>
 </body></html>
